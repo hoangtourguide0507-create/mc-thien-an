@@ -1066,15 +1066,26 @@
       if(href) el.setAttribute('href', href);
     });
   }
-  function setImage(key, dataUrl){
-    if(!dataUrl) return;
+  // ảnh có thể là đường dẫn file (assets/images/...webp, do tools/extract_images.py tạo)
+  // hoặc ảnh nhúng base64 (khi vừa tải ảnh mới qua editor.html) — cả hai đều chạy.
+  // File .webp trong assets/images/ luôn có kèm bản nhỏ "-sm.webp" cho điện thoại.
+  function setImage(key, src){
+    if(!src) return;
+    const hasSmall = /^assets\/images\/.+\.webp$/.test(src);
     document.querySelectorAll('[data-key="'+key+'"]').forEach(el=>{
       el.innerHTML = '';
       el.classList.add('has-img');
       const img = document.createElement('img');
-      img.src = dataUrl;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
+      if(hasSmall && key.startsWith('gallery_')){
+        img.srcset = src.replace(/\.webp$/, '-sm.webp') + ' 640w, ' + src + ' 1600w';
+        img.sizes = el.matches(':first-child')
+          ? '(min-width:760px) 20vw, 100vw'
+          : '(min-width:760px) 20vw, 34vw';
+      }
+      img.src = src; // lightbox đọc img.src nên luôn mở bản đầy đủ
       el.appendChild(img);
     });
   }

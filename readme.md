@@ -16,7 +16,7 @@ Chữ, ảnh, testimonial, video, thông tin liên hệ: tất cả sửa qua fo
 
 **Muốn sửa tiếp lần sau?** Mở lại `editor.html` → bấm **"Tải file content.json đã có"** ở góc trên → chọn file `content.json` hiện tại → toàn bộ nội dung cũ (kể cả ảnh) hiện lại trong form → sửa tiếp → xuất file mới → deploy lại.
 
-> Nếu bạn có rất nhiều ảnh (vài chục ảnh trở lên) và thấy trang tải chậm trở lại, đó là do `content.json` phình to — lúc đó nên cân nhắc quay lại cách lưu ảnh dạng file thật (đã từng làm trước đây), báo mình để chuyển lại.
+> **Ảnh đã được tách thành file riêng** (thư mục `assets/images/`, định dạng WebP, kèm bản nhỏ cho điện thoại) để trang tải nhanh. Ảnh mới chọn trong editor vẫn được nhúng tạm vào `content.json` và trang vẫn hiển thị bình thường; sau đó chạy `python3 tools/extract_images.py` (hoặc nhờ Claude) để tách chúng ra file riêng cho nhẹ.
 
 ## Cấu trúc thư mục
 
