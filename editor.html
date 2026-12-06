@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trình chỉnh sửa nội dung — Thiên Ân MC</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111110; --paper:#ffffff; --paper-2:#f6f5f2; --champagne:#a9793f;
+    --line:rgba(17,17,16,0.14); --muted:rgba(17,17,16,0.55); --good:#2f7d4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper-2); color:var(--ink);
+    font-family:'Inter', sans-serif; line-height:1.5; padding-bottom:100px;
+  }
+  header{
+    background:var(--ink); color:var(--paper); padding:22px 24px; position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  header h1{
+    font-family:'Playfair Display', serif; font-size:1.25rem; font-weight:700; margin:0;
+  }
+  header p{font-family:'Montserrat',sans-serif; font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.6); margin:2px 0 0;}
+  .hdr-actions{display:flex; gap:10px; flex-wrap:wrap;}
+  button{font-family:'Montserrat',sans-serif; cursor:pointer; letter-spacing:0.04em;}
+  .btn{
+    border:1px solid var(--paper); background:transparent; color:var(--paper);
+    padding:10px 18px; font-size:0.72rem; text-transform:uppercase; font-weight:600;
+  }
+  .btn:hover{background:var(--paper); color:var(--ink);}
+  .btn-main{background:var(--champagne); border-color:var(--champagne); color:var(--paper);}
+  .btn-main:hover{background:#8f6432; border-color:#8f6432; color:var(--paper);}
+  #fileImport{display:none;}
+
+  main{max-width:920px; margin:0 auto; padding:28px 20px;}
+  .toast{
+    max-width:920px; margin:0 auto; padding:0 20px;
+  }
+  .toast-inner{
+    background:#eaf4ee; border:1px solid var(--good); color:#215c37;
+    padding:12px 16px; font-size:0.85rem; margin-top:18px; display:none;
+  }
+  .toast-inner.show{display:block;}
+
+  .section{
+    background:var(--paper); border:1px solid var(--line); margin-bottom:22px;
+  }
+  .section > summary{
+    list-style:none; cursor:pointer; padding:18px 22px; display:flex; align-items:center; justify-content:space-between;
+    font-family:'Playfair Display', serif; font-weight:700; font-size:1.05rem;
+  }
+  .section > summary::-webkit-details-marker{display:none;}
+  .section > summary .hint{
+    font-family:'Montserrat',sans-serif; font-size:0.66rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); font-weight:500;
+  }
+  .section-body{padding:0 22px 22px;}
+
+  .field-block{margin-bottom:18px;}
+  .field-block > label.title{
+    display:block; font-family:'Montserrat',sans-serif; font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin-bottom:8px;
+  }
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr;} }
+  .pair label{
+    font-size:0.68rem; letter-spacing:0.04em; color:var(--muted); display:block; margin-bottom:4px;
+  }
+  input[type=text], input[type=tel], input[type=email], input[type=url], textarea{
+    width:100%; border:1px solid var(--line); background:var(--paper-2); color:var(--ink);
+    padding:10px 12px; font-family:'Inter',sans-serif; font-size:0.9rem;
+  }
+  input:focus, textarea:focus{outline:1px solid var(--champagne); border-color:var(--champagne);}
+  textarea{resize:vertical; min-height:64px;}
+  .helper{font-size:0.72rem; color:var(--muted); margin-top:6px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .grid5{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+  @media (max-width:760px){ .grid2, .grid3{grid-template-columns:1fr;} .grid5{grid-template-columns:repeat(2,1fr);} }
+
+  .img-field{
+    border:1px dashed var(--line); padding:8px; text-align:center; background:var(--paper-2);
+  }
+  .img-field .thumb{
+    width:100%; aspect-ratio:1/1; object-fit:cover; margin-bottom:6px; display:none; background:#e7e5df;
+  }
+  .img-field .thumb.show{display:block;}
+  .img-field input[type=file]{font-size:0.62rem; width:100%;}
+  .img-field .clear-btn{
+    margin-top:6px; font-size:0.62rem; background:none; border:none; color:var(--champagne); text-decoration:underline; padding:0;
+  }
+
+  .card-title{
+    font-family:'Playfair Display', serif; font-weight:600; font-size:0.95rem; margin:0 0 12px;
+    padding-bottom:8px; border-bottom:1px solid var(--line);
+  }
+
+  footer.export-bar{
+    position:fixed; bottom:0; left:0; right:0; background:var(--ink); padding:16px 24px;
+    display:flex; justify-content:center; gap:14px; z-index:30; box-shadow:0 -6px 20px rgba(0,0,0,0.15);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Trình chỉnh sửa nội dung</h1>
+    <p>Thiên Ân MC — không cần biết code</p>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn" onclick="document.getElementById('fileImport').click()">Tải file content.json đã có</button>
+    <input type="file" id="fileImport" accept=".json">
+  </div>
+</header>
+
+<div class="toast">
+  <div class="toast-inner" id="toast">Đã xuất file content.json — xem hướng dẫn bên dưới để dùng file này.</div>
+</div>
+
+<main>
+
+  <details class="section" open>
+    <summary>Thương hiệu / Tên hiển thị <span class="hint">Brand</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="field-block">
+          <label class="title">Tên chính</label>
+          <input type="text" data-bind="brand_main" placeholder="Thiên">
+        </div>
+        <div class="field-block">
+          <label class="title">Tên nhấn (in nghiêng)</label>
+          <input type="text" data-bind="brand_accent" placeholder="Ân">
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>Hero (đầu trang) <span class="hint">Hero</span></summary>
+    <div class="section-body">
+      <div class="field-block">
+        <label class="title">3 nhãn giới thiệu ngắn</label>
+        <div class="grid3">
+          <div class="pair"><div><label>VI</label><input type="text" data-bind="badge_1.vi"></div><div><label>EN</label><input type="text" data-bind="badge_1.en"></div></div>
+          <div class="pair"><div><label>VI</label><input type="text" data-bind="badge_2.vi"></div><div><label>EN</label><input type="text" data-bind="badge_2.en"></div></div>
+          <div class="pair"><div><label>VI</label><input type="text" data-bind="badge_3.vi"></div><div><label>EN</label><input type="text" data-bind="badge_3.en"></div></div>
+        </div>
+      </div>
+      <div class="field-block">
+        <label class="title">Tiêu đề lớn</label>
+        <div class="pair">
+          <div><label>VI</label><textarea data-bind="hero_title.vi"></textarea></div>
+          <div><label>EN</label><textarea data-bind="hero_title.en"></textarea></div>
+        </div>
+        <p class="helper">Dùng &lt;br&gt; để xuống dòng, &lt;em&gt;chữ&lt;/em&gt; để in nghiêng màu nhấn, và &lt;span class="name-accent"&gt;chữ&lt;/span&gt; để phóng to tên "Thiên Ân" — ví dụ: &lt;span class="name-accent"&gt;Thiên Ân&lt;/span&gt; —&lt;br&gt;Người &lt;em&gt;kể chuyện tình&lt;/em&gt; bằng cả trái tim.</p>
+      </div>
+      <div class="field-block">
+        <label class="title">Mô tả ngắn dưới tiêu đề</label>
+        <div class="pair">
+          <div><label>VI</label><textarea data-bind="hero_sub.vi"></textarea></div>
+          <div><label>EN</label><textarea data-bind="hero_sub.en"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>Video <span class="hint">Video</span></summary>
+    <div class="section-body">
+      <div class="field-block">
+        <label class="title">Video nền hero (tên file .mp4)</label>
+        <input type="text" data-bind="hero_video_src" placeholder="showreel.mp4">
+        <p class="helper">Đặt file video này vào thư mục <code>assets/video/</code> trước khi deploy. Bỏ trống nếu chưa có video — trang sẽ dùng hiệu ứng nền thay thế.</p>
+      </div>
+      <div class="field-block">
+        <label class="title">Showreel đầy đủ — Link Google Drive</label>
+        <input type="text" data-drivelink="showreel" placeholder="https://drive.google.com/file/d/.../view?usp=sharing">
+        <p class="helper" id="drivestatus_showreel"></p>
+        <p class="helper">Nhớ đổi quyền chia sẻ video thành "Bất kỳ ai có đường liên kết" trước khi dán.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>Thư viện Video <span class="hint">tối đa 6 clip, từ Google Drive</span></summary>
+    <div class="section-body">
+      <p class="helper" style="font-size:0.82rem; margin-bottom:16px;">
+        Trên Google Drive: bấm phải vào video → <b>Chia sẻ → Thay đổi quyền truy cập thành "Bất kỳ ai có đường liên kết"</b> → Copy link → dán nguyên link vào ô dưới đây, editor sẽ tự tách ID.
+      </p>
+      <div id="videoLibBody"></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>Ảnh Portfolio <span class="hint">tối đa 10 ảnh/nhóm</span></summary>
+    <div class="section-body">
+      <p class="helper" style="font-size:0.82rem; margin-bottom:16px;">
+        Chọn ảnh trực tiếp từ máy — ảnh sẽ được <b>tự động nén nhẹ</b> trước khi lưu, không cần dùng công cụ nén ngoài.
+      </p>
+      <div id="galleryBody"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>Logo đối tác <span class="hint">5 logo</span></summary>
+    <div class="section-body">
+      <div class="grid5" id="logoBody"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>Nhận xét khách hàng (3 khối) <span class="hint">Testimonials</span></summary>
+    <div class="section-body" id="testiBody"></div>
+  </details>
+
+  <details class="section" open>
+    <summary>Thông tin liên hệ <span class="hint">Contact</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="field-block"><label class="title">Số điện thoại (cũng dùng cho Zalo)</label><input type="tel" data-bind="phone" placeholder="090 000 0000"></div>
+        <div class="field-block"><label class="title">Email</label><input type="email" data-bind="email" placeholder="booking@..."></div>
+        <div class="field-block"><label class="title">Link Instagram</label><input type="url" data-bind="instagram_url" placeholder="https://instagram.com/..."></div>
+        <div class="field-block"><label class="title">Tên hiển thị Instagram</label><input type="text" data-bind="instagram_label" placeholder="@..."></div>
+      </div>
+      <div class="field-block">
+        <label class="title">Khu vực hoạt động</label>
+        <div class="pair">
+          <div><label>VI</label><input type="text" data-bind="based_vi" placeholder="TP.HCM"></div>
+          <div><label>EN</label><input type="text" data-bind="based_en" placeholder="Ho Chi Minh City"></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+</main>
+
+<footer class="export-bar">
+  <button class="btn" style="border-color:rgba(255,255,255,0.4); color:rgba(255,255,255,0.85);" onclick="location.reload()">Làm lại từ đầu</button>
+  <button class="btn btn-main" onclick="exportJson()">⬇ Xuất file content.json</button>
+</footer>
+
+<script>
+  // ---- default state (mirrors the site's baked-in defaults) ----
+  const defaultState = {
+    brand_main:"Thiên", brand_accent:"Ân",
+    badge_1:{vi:"Bilingual Hosting",en:"Bilingual Hosting"},
+    badge_2:{vi:"Event Flow Management",en:"Event Flow Management"},
+    badge_3:{vi:"Sophisticated Delivery",en:"Sophisticated Delivery"},
+    hero_title:{vi:"<span class=\"name-accent\">Thiên Ân</span> —<br>Người <em>kể chuyện tình</em> bằng cả trái tim.",en:"<span class=\"name-accent\">Thiên Ân</span> —<br>Telling <em>love stories</em> straight from the heart."},
+    hero_sub:{vi:"MC song ngữ Việt – Anh cho tiệc cưới cao cấp và sự kiện quy mô lớn. Chuyên Academic Moderating cho hội nghị, và Event Flow Management cho các chương trình có nghệ sĩ trong nước và quốc tế.",en:"Vietnamese–English bilingual host for luxury weddings and large-scale events. Specialized in academic moderating for conferences and full event flow management for programs featuring domestic and international artists."},
+    hero_video_src:"", showreel_drive_id:"",
+    "gallery_vows_1":"", "gallery_vows_2":"", "gallery_vows_3":"", "gallery_vows_4":"", "gallery_vows_5":"", "gallery_vows_6":"", "gallery_vows_7":"", "gallery_vows_8":"", "gallery_vows_9":"", "gallery_vows_10":"",
+    "gallery_destination-wedding_1":"", "gallery_destination-wedding_2":"", "gallery_destination-wedding_3":"", "gallery_destination-wedding_4":"", "gallery_destination-wedding_5":"", "gallery_destination-wedding_6":"", "gallery_destination-wedding_7":"", "gallery_destination-wedding_8":"", "gallery_destination-wedding_9":"", "gallery_destination-wedding_10":"",
+    logo_1:"", logo_2:"", logo_3:"", logo_4:"", logo_5:"",
+    video_1_id:"", video_1_caption:{vi:"",en:""},
+    video_2_id:"", video_2_caption:{vi:"",en:""},
+    video_3_id:"", video_3_caption:{vi:"",en:""},
+    video_4_id:"", video_4_caption:{vi:"",en:""},
+    video_5_id:"", video_5_caption:{vi:"",en:""},
+    video_6_id:"", video_6_caption:{vi:"",en:""},
+    t1_quote:{vi:"Khả năng quản lý nhịp chương trình của Thiên Ân giúp toàn bộ ekip production yên tâm tuyệt đối.",en:"Thiên Ân's command of program pacing let our entire production crew relax completely."},
+    t1_role:{vi:"Đạo diễn sự kiện",en:"Event Director"},
+    t1_company:{vi:"Công ty tổ chức sự kiện, TP.HCM",en:"Event production house, HCMC"},
+    t2_quote:{vi:"Chuyển ngữ mượt mà, giữ đúng cảm xúc cho cả khách mời Việt lẫn quốc tế trong suốt lễ cưới.",en:"Seamless language switching that kept both Vietnamese and international guests equally engaged throughout the wedding."},
+    t2_role:{vi:"Wedding Planner",en:"Wedding Planner"},
+    t2_company:{vi:"Studio cưới cao cấp",en:"Luxury wedding studio"},
+    t3_quote:{vi:"Phong thái sân khấu chuyên nghiệp, xử lý tình huống linh hoạt trong các buổi fan meeting quy mô lớn.",en:"A professional stage presence with sharp improvisation, proven across large-scale fan meetings."},
+    t3_role:{vi:"Quản lý sản xuất",en:"Production Manager"},
+    t3_company:{vi:"Chương trình giải trí",en:"Entertainment program"},
+    phone:"090 000 0000", email:"booking@thienan-mc.com",
+    instagram_url:"https://instagram.com/", instagram_label:"@thienan.mc",
+    based_vi:"TP.HCM", based_en:"Ho Chi Minh City"
+  };
+
+  let state = JSON.parse(JSON.stringify(defaultState));
+
+  // ---- build repeating sections dynamically ----
+  const galleryCategories = [
+    {slug:"vows", label:"Vows"},
+    {slug:"destination-wedding", label:"Destination Wedding"}
+  ];
+  document.getElementById('galleryBody').innerHTML = galleryCategories.map(cat=>`
+    <div class="field-block">
+      <div class="card-title">${cat.label} <span style="font-weight:400; color:var(--muted); font-size:0.8rem;">(tối đa 10 ảnh)</span></div>
+      <div class="grid5">
+        ${Array.from({length:10}, (_,i)=>i+1).map(n=>`
+        <div class="img-field">
+          <img class="thumb" id="thumb_gallery_${cat.slug}_${n}">
+          <div style="font-size:0.66rem; margin-bottom:6px; color:var(--muted);">${n}</div>
+          <input type="file" accept="image/*" data-img="gallery_${cat.slug}_${n}">
+          <button type="button" class="clear-btn" data-clear="gallery_${cat.slug}_${n}">Xóa</button>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('logoBody').innerHTML = [1,2,3,4,5].map(i=>`
+    <div class="img-field">
+      <img class="thumb" id="thumb_logo_${i}">
+      <div style="font-size:0.72rem; margin-bottom:6px; color:var(--muted);">Logo ${i}</div>
+      <input type="file" accept="image/*" data-img="logo_${i}">
+      <button type="button" class="clear-btn" data-clear="logo_${i}">Xóa</button>
+    </div>`).join('');
+
+  document.getElementById('videoLibBody').innerHTML = [1,2,3,4,5,6].map(n=>`
+    <div class="field-block">
+      <div class="card-title">Video ${n}</div>
+      <div class="field-block">
+        <label class="title">Link Google Drive</label>
+        <input type="text" data-drivelink="${n}" placeholder="https://drive.google.com/file/d/.../view?usp=sharing">
+        <p class="helper" id="drivestatus_${n}"></p>
+      </div>
+      <div class="pair">
+        <div><label>Chú thích VI</label><input type="text" data-bind="video_${n}_caption.vi" placeholder="Tên chương trình / sự kiện"></div>
+        <div><label>Chú thích EN</label><input type="text" data-bind="video_${n}_caption.en" placeholder="Program / event name"></div>
+      </div>
+    </div>`).join('');
+
+  const testiLabels = ["Nhận xét 1","Nhận xét 2","Nhận xét 3"];
+  document.getElementById('testiBody').innerHTML = [1,2,3].map(i=>`
+    <div class="field-block">
+      <div class="card-title">${testiLabels[i-1]}</div>
+      <div class="pair" style="margin-bottom:12px;">
+        <div><label>Câu nhận xét — VI</label><textarea data-bind="t${i}_quote.vi"></textarea></div>
+        <div><label>Câu nhận xét — EN</label><textarea data-bind="t${i}_quote.en"></textarea></div>
+      </div>
+      <div class="grid2">
+        <div class="pair"><div><label>Chức danh VI</label><input type="text" data-bind="t${i}_role.vi"></div><div><label>Chức danh EN</label><input type="text" data-bind="t${i}_role.en"></div></div>
+        <div class="pair"><div><label>Đơn vị VI</label><input type="text" data-bind="t${i}_company.vi"></div><div><label>Đơn vị EN</label><input type="text" data-bind="t${i}_company.en"></div></div>
+      </div>
+    </div>`).join('');
+
+  // ---- helpers to read/write nested state via "a.b" path ----
+  function getPath(obj, path){
+    return path.split('.').reduce((o,k)=> (o||{})[k], obj);
+  }
+  function setPath(obj, path, value){
+    const parts = path.split('.');
+    let cur = obj;
+    for(let i=0;i<parts.length-1;i++){
+      if(!cur[parts[i]]) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length-1]] = value;
+  }
+
+  function populateForm(){
+    document.querySelectorAll('[data-bind]').forEach(el=>{
+      const v = getPath(state, el.getAttribute('data-bind'));
+      el.value = v==null ? '' : v;
+    });
+    const imgKeys = [];
+    galleryCategories.forEach(cat=>{
+      for(let n=1; n<=10; n++) imgKeys.push('gallery_'+cat.slug+'_'+n);
+    });
+    ['logo_1','logo_2','logo_3','logo_4','logo_5'].forEach(k=> imgKeys.push(k));
+    imgKeys.forEach(k=>{
+      const thumb = document.getElementById('thumb_'+k);
+      if(!thumb) return;
+      if(state[k]){ thumb.src = state[k]; thumb.classList.add('show'); }
+      else { thumb.classList.remove('show'); thumb.removeAttribute('src'); }
+    });
+    ['showreel',1,2,3,4,5,6].forEach(n=>{
+      const input = document.querySelector('[data-drivelink="'+n+'"]');
+      const status = document.getElementById('drivestatus_'+n);
+      if(!input) return;
+      const id = state[driveKey(n)];
+      input.value = id || '';
+      if(status) status.textContent = id ? '✓ Đã nhận diện ID: ' + id : '';
+    });
+  }
+
+  // "showreel" maps to state.showreel_drive_id; numbered slots map to state.video_N_id
+  function driveKey(n){ return n === 'showreel' ? 'showreel_drive_id' : 'video_'+n+'_id'; }
+
+  document.addEventListener('input', (e)=>{
+    if(e.target.hasAttribute('data-bind')){
+      setPath(state, e.target.getAttribute('data-bind'), e.target.value);
+    }
+    if(e.target.hasAttribute('data-drivelink')){
+      const n = e.target.getAttribute('data-drivelink');
+      const id = extractDriveId(e.target.value);
+      state[driveKey(n)] = id;
+      const status = document.getElementById('drivestatus_'+n);
+      if(status) status.textContent = id ? '✓ Đã nhận diện ID: ' + id : (e.target.value ? '⚠ Không nhận diện được link này — kiểm tra lại' : '');
+    }
+  });
+
+  // extract a Google Drive file ID from a share link, an "open?id=" link, or a raw ID
+  function extractDriveId(input){
+    input = (input || '').trim();
+    let m = input.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if(m) return m[1];
+    m = input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if(m) return m[1];
+    if(/^[a-zA-Z0-9_-]{10,}$/.test(input)) return input;
+    return '';
+  }
+
+  // ---- image upload: auto-resize + compress in the browser via canvas ----
+  // keeps the convenience of picking a file directly, without needing an
+  // external tool — output is a JPEG capped at 1200px wide, ~75% quality.
+  function compressImage(file, maxWidth){
+    return new Promise((resolve, reject)=>{
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = ()=>{ img.src = reader.result; };
+      reader.onerror = reject;
+      img.onload = ()=>{
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.addEventListener('change', (e)=>{
+    if(e.target.hasAttribute('data-img')){
+      const key = e.target.getAttribute('data-img');
+      const file = e.target.files[0];
+      if(!file) return;
+      const isLogo = key.startsWith('logo_');
+      compressImage(file, isLogo ? 400 : 1200).then(dataUrl=>{
+        state[key] = dataUrl;
+        const thumb = document.getElementById('thumb_'+key);
+        thumb.src = dataUrl;
+        thumb.classList.add('show');
+      }).catch(()=>{
+        alert('Không đọc được ảnh này, thử lại với ảnh khác.');
+      });
+    }
+  });
+
+  document.addEventListener('click', (e)=>{
+    if(e.target.hasAttribute('data-clear')){
+      const key = e.target.getAttribute('data-clear');
+      state[key] = '';
+      const thumb = document.getElementById('thumb_'+key);
+      thumb.classList.remove('show');
+      thumb.removeAttribute('src');
+    }
+  });
+
+  // ---- import an existing content.json to continue editing ----
+  // only keep keys the current editor actually knows about — this is what
+  // automatically drops legacy/oversized data (e.g. old base64 gallery images)
+  // when importing a content.json exported by a previous version of the editor
+  function mergeKnownKeys(imported){
+    const merged = JSON.parse(JSON.stringify(defaultState));
+    Object.keys(merged).forEach(key=>{
+      if(imported[key] !== undefined) merged[key] = imported[key];
+    });
+    return merged;
+  }
+
+  document.getElementById('fileImport').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const imported = JSON.parse(reader.result);
+        const droppedCount = Object.keys(imported).filter(k=> !(k in defaultState)).length;
+        state = mergeKnownKeys(imported);
+        populateForm();
+        showToast(droppedCount > 0
+          ? `Đã tải nội dung từ file (đã bỏ qua ${droppedCount} mục ảnh cũ không còn dùng) — tiếp tục chỉnh sửa bên dưới.`
+          : 'Đã tải nội dung từ file — tiếp tục chỉnh sửa bên dưới.');
+      }catch(err){
+        alert('File không hợp lệ. Hãy chọn đúng file content.json.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // try auto-loading content.json sitting next to this editor (works once deployed / served, not on file://)
+  fetch('content.json?v=' + Date.now(), {cache:'no-store'}).then(r=> r.ok ? r.json() : null).then(data=>{
+    if(data){
+      state = mergeKnownKeys(data);
+      populateForm();
+    }
+  }).catch(()=>{});
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function exportJson(){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'content.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Đã tải file content.json về máy. Copy file này đè lên file content.json cũ trong thư mục website, rồi deploy lại (kéo thả thư mục vào Netlify).');
+  }
+
+  populateForm();
+</script>
+
+</body>
+</html>

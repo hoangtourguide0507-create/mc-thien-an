@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THIÊN ÂN — Bilingual Hosting</title>
+<meta name="description" content="Thiên Ân — Bilingual Hosting & Event Flow Management cho tiệc cưới và sự kiện quy mô lớn.">
+<link rel="icon" type="image/png" href="assets/images/favicon.png">
+
+<!-- Open Graph / chia sẻ mạng xã hội — thay link ảnh sau khi có ảnh thật -->
+<meta property="og:title" content="Thiên Ân — Bilingual Hosting">
+<meta property="og:description" content="MC song ngữ Việt – Anh cho tiệc cưới cao cấp và sự kiện quy mô lớn.">
+<meta property="og:image" content="assets/images/og-cover.jpg">
+<meta property="og:type" content="website">
+
+<!-- ============================================================
+  HƯỚNG DẪN CHỈNH SỬA NHANH / QUICK EDIT GUIDE
+  Đặt file ảnh vào assets/images/, video vào assets/video/ rồi tham
+  chiếu bằng đường dẫn tương đối, ví dụ: assets/images/portrait.jpg
+
+  1. VIDEO NỀN (hero): tìm thẻ <video id="heroVideo">, bỏ comment và
+     điền src="assets/video/showreel.mp4" (khuyến nghị nén nhẹ,
+     dưới 8MB, định dạng .mp4 H.264, không tiếng). Nếu chưa có video,
+     trang sẽ tự dùng hiệu ứng nền thay thế — không lỗi.
+  2. SHOWREEL: sửa src trong <iframe> ở phần "Showreel đầy đủ",
+     hoặc dán link Google Drive vào showreel_drive_id trong editor.html.
+  3. ẢNH PORTFOLIO / LOGO: đặt file ảnh đúng tên vào assets/images/gallery/...
+     và assets/images/logos/ — xem chi tiết trong README.md hoặc editor.html.
+  4. TESTIMONIAL: sửa nội dung trong các ".t-card", hoặc qua editor.html.
+  5. LIÊN HỆ: sửa số điện thoại, email, Instagram trong #quote, hoặc qua editor.html.
+     Nút "Nhắn Zalo" ở cuối trang dùng chính số điện thoại này.
+  6. MÀU SẮC: sửa 3 biến --paper (nền) / --ink (chữ) / --champagne (accent) trong :root.
+  7. FAVICON / ẢNH CHIA SẺ MẠNG XÃ HỘI: thay assets/images/favicon.png
+     và assets/images/og-cover.jpg (ảnh hiện ra khi share link lên Zalo/FB).
+============================================================= -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&family=Inter:wght@300;400;500&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#111110;
+    --ink-soft: rgba(17,17,16,0.62);
+    --paper:#ffffff;
+    --paper-2:#f6f5f2;
+    --champagne:#b5794a;
+    --champagne-bg:#b5794a;
+    --blush:#e3a9ab;
+    --blush-soft: rgba(227,169,171,0.16);
+    --line: rgba(17,17,16,0.13);
+    --muted: rgba(17,17,16,0.55);
+    --maxw: 1240px;
+    --radius: 3px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .serif{font-family:'Playfair Display', serif; font-weight:600;}
+  .tracked{font-family:'Montserrat', sans-serif; text-transform:uppercase; letter-spacing:0.16em; font-weight:500;}
+  .script{font-family:'Dancing Script', cursive; font-weight:600; color:var(--blush); line-height:1;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  button{font-family:inherit;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px;}
+  ::selection{background:var(--ink); color:var(--paper);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- i18n ---------- */
+  .i18n .vi{display:inline;}
+  .i18n .en{display:none;}
+  html[data-lang="en"] .i18n .vi{display:none;}
+  html[data-lang="en"] .i18n .en{display:inline;}
+  .i18n.block .vi{display:block;}
+  .i18n.block .en{display:none;}
+  html[data-lang="en"] .i18n.block .vi{display:none;}
+  html[data-lang="en"] .i18n.block .en{display:block;}
+
+  /* ---------- smart-scroll nav ---------- */
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:60;
+    background:rgba(255,255,255,0.14); backdrop-filter:blur(10px) saturate(160%); -webkit-backdrop-filter:blur(10px) saturate(160%);
+    border-bottom:1px solid rgba(255,255,255,0.25);
+    padding:22px 0;
+    transform:translateY(0);
+    transition:transform 0.35s ease, padding 0.3s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+  .nav.nav-scrolled{
+    background:rgba(255,255,255,0.72); border-bottom-color:var(--line); padding:15px 0;
+  }
+  .nav.nav-hidden{transform:translateY(-100%);}
+  .nav .wrap{display:flex; align-items:center; justify-content:space-between; gap:14px;}
+  .brand{font-family:'Playfair Display', serif; font-weight:600; font-size:1.2rem; letter-spacing:0.08em; color:var(--ink); text-transform:uppercase;}
+  .brand em{font-style:normal; color:var(--ink);}
+  .nav-links{display:none; gap:30px; font-family:'Montserrat', sans-serif; font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink); font-weight:500;}
+  .nav-links a:hover{color:var(--champagne);}
+  .nav-right{display:flex; align-items:center; gap:16px;}
+  .lang-toggle{display:flex; gap:2px; font-family:'Montserrat', sans-serif; font-size:0.64rem; letter-spacing:0.08em;}
+  .lang-toggle button{
+    padding:6px 9px; background:transparent; color:var(--muted); border:1px solid var(--line); cursor:pointer; letter-spacing:0.05em;
+  }
+  .lang-toggle button.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .nav-cta{
+    background:var(--ink); color:var(--paper); font-family:'Montserrat', sans-serif; font-weight:500; font-size:0.68rem;
+    padding:11px 22px; letter-spacing:0.14em; text-transform:uppercase; white-space:nowrap; border:1px solid var(--ink);
+    border-radius:999px;
+  }
+  .nav-cta:hover{background:var(--paper); color:var(--ink);}
+
+  /* ---------- hero (video bg) ---------- */
+  .hero{
+    position:relative; min-height:100svh;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:100px 0 56px;
+    overflow:hidden;
+    background:var(--paper);
+  }
+  .hero-media{position:absolute; inset:0; z-index:0; overflow:hidden;}
+  .hero-media video{width:100%; height:100%; object-fit:cover; opacity:0.75;}
+  /* fallback ambient background used until/unless a real video is present */
+  .hero-fallback{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(700px circle at 20% 15%, rgba(17,17,16,0.05), transparent 55%),
+      radial-gradient(900px circle at 85% 85%, rgba(169,121,63,0.07), transparent 60%),
+      linear-gradient(160deg, #ffffff 0%, #f2f1ee 65%);
+  }
+  .hero-fallback::after{
+    content:""; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(120deg, rgba(17,17,16,0.02) 0px, rgba(17,17,16,0.02) 1px, transparent 1px, transparent 80px);
+  }
+  .hero-media.has-video .hero-fallback{display:none;}
+  .hero-scrim{position:absolute; inset:0; background:linear-gradient(0deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.62) 45%, rgba(255,255,255,0.22) 100%); z-index:1;}
+  .hero .wrap{position:relative; z-index:2;}
+  .badge-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px;}
+  .badge{
+    font-family:'Montserrat', sans-serif; font-size:0.62rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink); font-weight:500;
+    border:1px solid var(--ink); padding:7px 16px; border-radius:999px;
+  }
+  .hero h1{
+    font-family:'Playfair Display', serif; font-weight:600;
+    font-size:clamp(2.1rem, 8vw, 4.3rem); line-height:1.08; letter-spacing:-0.005em; color:var(--ink);
+  }
+  .hero h1 em{font-style:italic; color:var(--champagne); font-weight:500;}
+  .hero h1 .name-accent{ font-size:1.4em; font-weight:700; letter-spacing:-0.01em; }
+  .hero-sub{
+    margin-top:24px; max-width:52ch; color:var(--ink-soft); font-size:1rem; font-weight:300;
+  }
+  .hero-actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:36px;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:15px 28px; font-family:'Montserrat', sans-serif; font-size:0.68rem; font-weight:500; letter-spacing:0.14em; text-transform:uppercase;
+    border:1px solid var(--ink); border-radius:999px;
+  }
+  .btn-solid{background:var(--ink); color:var(--paper); animation:cta-pulse 3.2s ease-in-out infinite;}
+  @keyframes cta-pulse{
+    0%,100%{ box-shadow:0 0 0 0 var(--blush-soft); }
+    50%{ box-shadow:0 0 0 8px rgba(227,169,171,0); }
+  }
+  @media (prefers-reduced-motion: reduce){ .btn-solid{ animation:none; } }
+  .btn-solid:hover{background:var(--paper); color:var(--ink);}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--ink);}
+  .btn-ghost:hover{background:var(--ink); color:var(--paper);}
+
+  /* ---------- section shell ---------- */
+  section{padding:76px 0;}
+  .section-head{margin-bottom:38px;}
+  .kicker{
+    font-family:'Montserrat', sans-serif; font-size:0.66rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--champagne); font-weight:500; margin-bottom:14px;
+  }
+  .section-head h2{font-family:'Playfair Display', serif; font-weight:600; font-size:clamp(1.9rem, 6vw, 2.8rem); color:var(--ink);}
+
+  /* ---------- showreel ---------- */
+  .video-frame{position:relative; aspect-ratio:16/9; background:#111110; border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .video-frame iframe{width:100%; height:100%; border:0;}
+  .video-frame-placeholder{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;
+    color:rgba(255,255,255,0.4); font-size:0.85rem; font-family:'Inter', sans-serif;
+  }
+
+  /* ---------- video library (google drive clips) ---------- */
+  #videos{background:var(--paper-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .video-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .video-card{
+    position:relative; aspect-ratio:16/10; background:#e8e7e3; border:1px solid var(--line); border-radius:6px;
+    overflow:hidden; cursor:default; display:flex; align-items:center; justify-content:center;
+    background-size:cover; background-position:center;
+    transition:transform 0.5s cubic-bezier(.16,.84,.44,1);
+  }
+  .video-card.has-video{cursor:pointer;}
+  .video-card.has-video:hover{ transform:scale(1.015); box-shadow:0 18px 34px -16px rgba(17,17,16,0.35); }
+  .video-card.has-video::after{
+    content:""; position:absolute; inset:0; background:rgba(17,17,16,0.18);
+    opacity:0; transition:opacity 0.4s ease, background 0.4s ease;
+  }
+  .video-card.has-video:hover::after{ opacity:1; background:rgba(17,17,16,0.05); }
+  .vc-play{
+    position:relative; width:52px; height:52px; border-radius:50%; background:rgba(17,17,16,0.72); color:var(--paper);
+    display:none; align-items:center; justify-content:center; font-size:1rem; padding-left:3px; z-index:2;
+    transition:transform 0.3s cubic-bezier(.34,1.56,.64,1), background 0.25s ease;
+  }
+  .vc-play::before{
+    content:""; position:absolute; inset:-10px; border-radius:50%; border:1px solid rgba(255,255,255,0.6);
+    opacity:0; transform:scale(0.8); transition:opacity 0.35s ease, transform 0.35s ease;
+  }
+  .video-card.has-video .vc-play{display:flex;}
+  .video-card.has-video:hover .vc-play{transform:scale(1.15); background:var(--champagne);}
+  .video-card.has-video:hover .vc-play::before{ opacity:1; transform:scale(1); }
+  .vc-cap{
+    position:absolute; left:0; bottom:0; right:0; padding:10px 12px; z-index:2;
+    font-family:'Montserrat', sans-serif; font-size:0.68rem; letter-spacing:0.06em; text-transform:uppercase;
+    background:linear-gradient(0deg, rgba(0,0,0,0.55), transparent); color:#fff; display:none;
+    transform:translateY(4px); opacity:0.85; transition:transform 0.3s ease, opacity 0.3s ease;
+  }
+  .video-card.has-video .vc-cap{display:block;}
+  .video-card.has-video:hover .vc-cap{ transform:translateY(0); opacity:1; }
+  .video-lightbox-frame{
+    width:min(900px, 92vw); aspect-ratio:16/9; background:#000; position:relative; overflow:hidden; border-radius:4px;
+  }
+  .video-lightbox-frame iframe{
+    opacity:0; transition:opacity 0.4s ease;
+  }
+  .video-lightbox-frame iframe.loaded{ opacity:1; }
+  .video-lightbox-spinner{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:#0d0d0d; transition:opacity 0.3s ease; pointer-events:none;
+  }
+  .video-lightbox-spinner.hide{ opacity:0; }
+  .video-lightbox-spinner span{
+    width:34px; height:34px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.2); border-top-color:var(--champagne);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (max-width:640px){
+    #videoLightbox{ padding:14px 10px; }
+    .video-lightbox-frame{ width:96vw; }
+  }
+  @media (prefers-reduced-motion: reduce){ .video-lightbox-spinner span{ animation:none; } }
+  .video-lightbox-frame iframe{width:100%; height:100%; border:0;}
+
+  /* ---------- gallery ---------- */
+  #gallery{background:var(--paper); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .gallery-tabs{
+    position:relative; display:inline-flex; flex-wrap:wrap; gap:2px; margin-bottom:28px;
+    background:var(--paper-2); border:1px solid var(--line); border-radius:999px; padding:4px;
+  }
+  .gallery-tabs-pill{
+    position:absolute; top:4px; left:4px; height:calc(100% - 8px); width:0;
+    background:var(--ink); border-radius:999px; z-index:1;
+    transition:transform 0.4s cubic-bezier(.65,0,.35,1), width 0.4s cubic-bezier(.65,0,.35,1);
+  }
+  .gallery-tab{
+    position:relative; z-index:2;
+    font-family:'Montserrat', sans-serif; font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:500;
+    border:none; background:transparent; color:var(--muted); border-radius:999px;
+    padding:9px 18px; cursor:pointer; transition:color 0.3s ease;
+  }
+  .gallery-tab:hover{color:var(--ink);}
+  .gallery-tab.active{color:var(--paper);}
+  .gallery-group{display:none;}
+  .gallery-group.active{display:block;}
+  .gallery-group-label{
+    font-family:'Playfair Display', serif; font-weight:600; font-size:1.1rem; margin-bottom:16px; color:var(--ink);
+  }
+  .gallery-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
+  /* mobile: first photo in each group becomes a large featured image, rest form a small grid below */
+  .gallery-grid .ph-img:first-child{grid-column:1 / -1; aspect-ratio:5/4;}
+  .ph-img{
+    background:#e8e7e3; border:1px solid var(--line); aspect-ratio:1/1; border-radius:6px;
+    display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+    font-size:0.62rem; color:var(--muted); letter-spacing:0.04em; text-align:center; padding:6px;
+    cursor:default;
+  }
+  .ph-img img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .ph-img.has-img{cursor:zoom-in;}
+
+  /* lightbox: click-to-enlarge viewer for portfolio images */
+  .lightbox{
+    position:fixed; inset:0; z-index:100; background:rgba(17,17,16,0.94);
+    display:none; align-items:center; justify-content:center; padding:40px 20px;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:min(900px, 92vw); max-height:82vh; object-fit:contain; box-shadow:0 20px 60px rgba(0,0,0,0.4); border-radius:6px;}
+  .lightbox-close, .lightbox-prev, .lightbox-next{
+    position:absolute; background:transparent; border:1px solid rgba(255,255,255,0.35); color:#fff;
+    font-family:'Montserrat',sans-serif; font-size:1.1rem; cursor:pointer; width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center; transition:border-color 0.25s ease, background 0.25s ease;
+    border-radius:50%;
+  }
+  .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover{border-color:var(--champagne); background:rgba(255,255,255,0.06);}
+  .lightbox-close{top:20px; right:20px;}
+  .lightbox-prev{left:20px; top:50%; transform:translateY(-50%);}
+  .lightbox-next{right:20px; top:50%; transform:translateY(-50%);}
+  @media (max-width:640px){ .lightbox-prev, .lightbox-next{width:38px; height:38px;} }
+
+  /* ---------- social proof: logos ---------- */
+  #brands{padding-top:60px; padding-bottom:60px;}
+  .logo-row{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .logo-slot{
+    background:var(--paper); height:74px; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
+  }
+
+  /* ---------- testimonials ---------- */
+  #testimonials{background:var(--paper-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .t-grid{display:grid; grid-template-columns:1fr; gap:1px; background:var(--line); border:1px solid var(--line);}
+  .t-card{background:var(--paper-2); padding:30px 26px; border-radius:var(--radius); position:relative; overflow:hidden;}
+  .t-card::before{
+    content:""; position:absolute; inset:0; opacity:0; z-index:0; pointer-events:none;
+    transition:opacity 0.45s ease; background:linear-gradient(135deg, var(--champagne) 0%, transparent 65%);
+  }
+  .t-card:nth-child(2)::before{ background:linear-gradient(135deg, var(--blush) 0%, transparent 65%); }
+  .t-card:nth-child(3)::before{ background:linear-gradient(135deg, var(--ink) 0%, transparent 65%); }
+  .t-card:hover::before{ opacity:0.14; }
+  .t-card > *{ position:relative; z-index:1; }
+  .t-card:nth-child(1) .t-quote{ font-size:1.4rem; }
+  .t-quote{font-family:'Playfair Display', serif; font-style:italic; font-weight:500; font-size:1.2rem; line-height:1.5; color:var(--ink);}
+  .t-quote::before{content:"“"; color:var(--champagne);}
+  .t-quote::after{content:"”"; color:var(--champagne);}
+  .t-meta{margin-top:16px; font-size:0.78rem; color:var(--muted); letter-spacing:0.02em;}
+  .t-meta strong{color:var(--ink); display:block; font-size:0.88rem; margin-bottom:2px;}
+
+  /* ---------- closing contact ---------- */
+  #quote{background:var(--paper); text-align:center;}
+  .quote-close{max-width:680px; margin:0 auto 56px;}
+  .quote-close h2{font-family:'Playfair Display', serif; font-weight:600; font-size:clamp(1.9rem, 5vw, 2.9rem); color:var(--ink); margin-top:8px;}
+  .quote-direct{max-width:420px; margin:0 auto; border-top:1px solid var(--line); padding-top:8px; display:grid; gap:0; text-align:left;}
+  .qd-row{display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--line);}
+  .qd-row .label{font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);}
+  .qd-row .value{font-size:1rem;}
+  .qd-row a.value:hover{color:var(--champagne);}
+
+  footer{padding:26px 0; text-align:center; font-size:0.72rem; color:var(--muted); border-top:1px solid var(--line);}
+
+  /* ---------- floating booking dock ---------- */
+  .dock{
+    position:fixed; left:50%; bottom:22px; z-index:70;
+    transform:translate(-50%, 24px); opacity:0; pointer-events:none;
+    transition:opacity 0.4s ease, transform 0.4s cubic-bezier(.16,.84,.44,1);
+  }
+  .dock.show{ transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
+  .dock-cta{
+    position:relative; display:inline-flex; align-items:center; gap:9px;
+    background:rgba(255,255,255,0.62); backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.5); box-shadow:0 10px 30px -8px rgba(17,17,16,0.28);
+    color:var(--ink); font-family:'Montserrat', sans-serif; font-size:0.76rem; font-weight:600; letter-spacing:0.04em;
+    padding:13px 22px; border-radius:999px; overflow:visible;
+  }
+  .dock-icon{font-size:1rem;}
+  .dock-aura{
+    position:absolute; inset:0; border-radius:999px; pointer-events:none;
+    box-shadow:0 0 0 0 rgba(169,121,63,0.45);
+    animation:dock-aura-pulse 2.6s ease-out infinite;
+  }
+  @keyframes dock-aura-pulse{
+    0%{ box-shadow:0 0 0 0 rgba(169,121,63,0.4); }
+    70%{ box-shadow:0 0 0 16px rgba(169,121,63,0); }
+    100%{ box-shadow:0 0 0 0 rgba(169,121,63,0); }
+  }
+  @media (prefers-reduced-motion: reduce){ .dock-aura{ animation:none; } }
+
+  a:focus-visible, button:focus-visible{outline:2px solid var(--champagne); outline-offset:2px;}
+
+  /* ---------- mobile-first: desktop enhancements ---------- */
+  @media (min-width:760px){
+    .nav-links{display:flex;}
+    .gallery-grid{grid-template-columns:repeat(5, 1fr);}
+    .gallery-grid .ph-img:first-child{grid-column:auto; aspect-ratio:1/1;}
+    .video-grid{grid-template-columns:repeat(3, 1fr);}
+    .ph-img.wide{grid-column:span 2;}
+    .t-grid{grid-template-columns:1.3fr 1fr; grid-template-rows:auto auto;}
+    .t-card:nth-child(1){grid-row:1 / 3; padding:44px 38px; display:flex; flex-direction:column; justify-content:center;}
+    .t-card:nth-child(2){grid-column:2; grid-row:1;}
+    .t-card:nth-child(3){grid-column:2; grid-row:2;}
+    section{padding:110px 0;}
+  }
+
+  /* ================= MOTION ================= */
+
+  /* nav link underline sweep */
+  .nav-links a{position:relative; padding-bottom:3px;}
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:0; height:1px; width:0; background:var(--champagne);
+    transition:width 0.3s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  /* buttons: lift + glow on hover */
+  .btn{
+    transition:transform 0.28s cubic-bezier(.2,.8,.3,1), box-shadow 0.28s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  .btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 24px -10px rgba(169,121,63,0.45);
+  }
+  .btn:active{transform:translateY(-1px);}
+
+  /* hero cursor-glow: warm spotlight that follows the pointer */
+  .hero-spot{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,20%), rgba(169,121,63,0.16), transparent 60%);
+    opacity:0; transition:opacity 0.4s ease;
+  }
+  .hero:hover .hero-spot{opacity:1;}
+
+  /* floating petals: soft, romantic ambient motion in the hero */
+  .petals{position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden;}
+  .petal{
+    position:absolute; bottom:-40px; width:14px; height:18px; background:var(--blush);
+    opacity:0.5; border-radius:0 60% 0 60%;
+    animation:petal-float linear infinite;
+  }
+  .petal.p1{left:8%;  width:12px; height:16px; animation-duration:16s; animation-delay:0s;}
+  .petal.p2{left:22%; width:16px; height:20px; animation-duration:20s; animation-delay:3s; opacity:0.35;}
+  .petal.p3{left:41%; width:10px; height:14px; animation-duration:14s; animation-delay:6s;}
+  .petal.p4{left:63%; width:15px; height:19px; animation-duration:19s; animation-delay:1.5s; opacity:0.4;}
+  .petal.p5{left:80%; width:11px; height:15px; animation-duration:17s; animation-delay:4.5s;}
+  .petal.p6{left:92%; width:13px; height:17px; animation-duration:22s; animation-delay:8s; opacity:0.35;}
+  @keyframes petal-float{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    8%{ opacity:0.5; }
+    50%{ transform:translateY(-55vh) translateX(24px) rotate(180deg); }
+    92%{ opacity:0.4; }
+    100%{ transform:translateY(-110vh) translateX(-16px) rotate(340deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){ .petal{ animation:none; opacity:0; } }
+
+  /* hero fallback: slow ambient gradient drift */
+  .hero-fallback{ animation:ambient-drift 16s ease-in-out infinite; background-size:140% 140%; }
+  @keyframes ambient-drift{
+    0%,100%{ background-position:0% 0%, 100% 100%, 0% 0%; }
+    50%{ background-position:20% 10%, 80% 90%, 0% 0%; }
+  }
+
+  /* hero entrance: staggered rise-in on load */
+  .hero-in{opacity:0; transform:translateY(22px); animation:rise-in 0.9s cubic-bezier(.16,.84,.44,1) forwards;}
+  .badge-row.hero-in{animation-delay:0.05s;}
+  .hero h1.hero-in{animation-delay:0.18s;}
+  .hero-sub.hero-in{animation-delay:0.32s;}
+  .hero-actions.hero-in{animation-delay:0.46s;}
+  @keyframes rise-in{ to{ opacity:1; transform:translateY(0); } }
+
+  /* scroll cue */
+  .scroll-cue{
+    position:absolute; left:50%; bottom:22px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:6px; z-index:2;
+    font-size:0.66rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted);
+  }
+  .scroll-cue .chevron{
+    width:1px; height:22px; background:linear-gradient(var(--champagne), transparent);
+    animation:cue-move 1.8s ease-in-out infinite;
+  }
+  @keyframes cue-move{ 0%,100%{ transform:scaleY(0.6); opacity:0.4; } 50%{ transform:scaleY(1); opacity:1; } }
+
+  /* scroll-triggered reveal */
+  .reveal{
+    opacity:0; transform:translateY(26px) scale(0.97);
+    transition:opacity 0.7s cubic-bezier(.16,.84,.44,1), transform 0.7s cubic-bezier(.16,.84,.44,1);
+  }
+  .reveal.in-view{opacity:1; transform:translateY(0) scale(1);}
+  .reveal-group > *{transition-delay:calc(var(--i, 0) * 90ms);}
+
+  /* card hovers */
+
+  .t-card{transition:transform 0.3s ease, background 0.3s ease;}
+  .t-card:hover{transform:translateY(-6px); background:var(--paper-2); box-shadow:0 0 0 1px var(--blush-soft) inset;}
+
+  .logo-slot{transition:transform 0.3s ease, background 0.3s ease;}
+  .logo-slot:hover{transform:translateY(-3px); background:var(--paper-2);}
+
+  .ph-img{
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+    transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(0);
+    transform-style:preserve-3d;
+  }
+  .ph-img.has-img:hover{ box-shadow:0 16px 30px -14px rgba(17,17,16,0.35); }
+  .ph-img img{transition:transform 0.6s ease;}
+  .ph-img.has-img:hover img{transform:scale(1.07);}
+
+  .qd-row{transition:padding-left 0.25s ease;}
+  .qd-row:hover{padding-left:6px;}
+
+  .video-frame{transition:transform 0.4s ease, box-shadow 0.4s ease;}
+  .video-frame:hover{box-shadow:0 20px 40px -20px rgba(17,17,16,0.22);}
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-in{opacity:1 !important; transform:none !important; animation:none !important;}
+    .reveal{opacity:1 !important; transform:none !important; clip-path:none !important;}
+    .hero-fallback{animation:none !important;}
+    .logo-marquee{animation:none !important;}
+  }
+
+  /* ================= MOTION: ROUND 2 ================= */
+
+  /* kicker underline draw-in */
+  .kicker{position:relative; display:inline-block; padding-bottom:10px;}
+  .kicker::after{
+    content:""; position:absolute; left:0; bottom:0; height:1px; width:0; background:var(--champagne);
+    transition:width 0.6s cubic-bezier(.16,.84,.44,1) 0.15s;
+  }
+  .reveal.in-view .kicker::after, .section-head.in-view .kicker::after{width:46px;}
+
+  /* magnetic buttons: JS sets --tx/--ty on mousemove */
+  .magnetic{ transform:translate(var(--tx,0), var(--ty,0)) translateY(0); }
+  .magnetic:hover{ transform:translate(var(--tx,0), var(--ty,0)) translateY(-3px); }
+
+  /* tilt cards: JS sets --rx/--ry on mousemove */
+  .tilt{
+    transform:perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(0);
+    transition:transform 0.25s ease, background 0.3s ease, border-color 0.3s ease;
+    transform-style:preserve-3d;
+  }
+  .tilt:hover{ transform:perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-6px); }
+
+  /* gallery reveal: clip-path wipe instead of plain fade */
+  .ph-img.reveal{
+    opacity:0;
+    clip-path:inset(0 0 100% 0);
+    transition:clip-path 0.85s cubic-bezier(.16,.84,.44,1), opacity 0.4s ease, transform 0.25s ease;
+  }
+  .ph-img.reveal.in-view{ opacity:1; clip-path:inset(0 0 0% 0); }
+
+  /* hero parallax layer (JS drives translateY via --py) */
+  .hero-media{ transform:translateY(var(--py, 0px)); }
+
+  /* logos: continuous marquee */
+  #brands{overflow:hidden;}
+  .logo-marquee{
+    display:flex; width:max-content;
+    animation:logo-scroll 22s linear infinite;
+  }
+  .logo-marquee:hover{animation-play-state:paused;}
+  @keyframes logo-scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+  .logo-marquee .logo-slot{
+    width:180px; flex:0 0 auto; border-right:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV (smart scroll: hides on scroll down, shows on scroll up) ============ -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <div class="brand" data-key="brand"><span data-part="main">Thiên</span> <em data-part="accent">Ân</em></div>
+    <div class="nav-links i18n">
+      <a href="#gallery"><span class="vi">Portfolio</span><span class="en">Portfolio</span></a>
+      <a href="#videos"><span class="vi">Video</span><span class="en">Video</span></a>
+      <a href="#testimonials"><span class="vi">Đánh giá</span><span class="en">Testimonials</span></a>
+      <a href="#quote"><span class="vi">Liên hệ</span><span class="en">Contact</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="lang-toggle" role="group" aria-label="Language toggle">
+        <button type="button" data-set-lang="vi" class="active">VI</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO — video background, 3-second rule ============ -->
+<header class="hero" id="hero">
+  <div class="hero-media" id="heroMedia">
+    <div class="hero-fallback" aria-hidden="true"></div>
+    <video id="heroVideo" autoplay muted loop playsinline></video>
+  </div>
+  <div class="hero-scrim"></div>
+  <div class="hero-spot" id="heroSpot" aria-hidden="true"></div>
+  <div class="petals" aria-hidden="true">
+    <span class="petal p1"></span>
+    <span class="petal p2"></span>
+    <span class="petal p3"></span>
+    <span class="petal p4"></span>
+    <span class="petal p5"></span>
+    <span class="petal p6"></span>
+  </div>
+  <div class="wrap">
+    <div class="badge-row i18n hero-in">
+      <span class="badge" data-key="badge_1"><span class="vi">Bilingual Hosting</span><span class="en">Bilingual Hosting</span></span>
+      <span class="badge" data-key="badge_2"><span class="vi">Event Flow Management</span><span class="en">Event Flow Management</span></span>
+      <span class="badge" data-key="badge_3"><span class="vi">Sophisticated Delivery</span><span class="en">Sophisticated Delivery</span></span>
+    </div>
+    <div class="script hero-script hero-in i18n" style="font-size:clamp(1.6rem,3.5vw,2.2rem); margin-bottom:6px;">
+      <span class="vi">với cả trái tim</span><span class="en">with all my heart</span>
+    </div>
+    <h1 class="i18n block hero-in" data-key="hero_title">
+      <span class="vi"><span class="name-accent">Thiên Ân</span> —<br>Người <em>kể chuyện tình</em> bằng cả trái tim.</span>
+      <span class="en"><span class="name-accent">Thiên Ân</span> —<br>Telling <em>love stories</em> straight from the heart.</span>
+    </h1>
+    <p class="hero-sub i18n hero-in" data-key="hero_sub">
+      <span class="vi">MC song ngữ Việt – Anh cho tiệc cưới cao cấp và sự kiện quy mô lớn. Chuyên Academic Moderating cho hội nghị, và Event Flow Management cho các chương trình có nghệ sĩ trong nước và quốc tế.</span>
+      <span class="en">Vietnamese–English bilingual host for luxury weddings and large-scale events. Specialized in academic moderating for conferences and full event flow management for programs featuring domestic and international artists.</span>
+    </p>
+  </div>
+  <div class="scroll-cue i18n"><span class="vi">Cuộn xuống</span><span class="en">Scroll</span><span class="chevron" aria-hidden="true"></span></div>
+</header>
+
+<!-- ============ SHOWREEL (full video) ============ -->
+<section id="showreel">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Showreel</div>
+      <h2 class="i18n"><span class="vi">Showreel đầy đủ</span><span class="en">Full showreel</span></h2>
+    </div>
+    <!-- Dán link Google Drive qua editor.html để gắn showreel -->
+    <div class="video-frame reveal" id="showreelFrame">
+      <div class="video-frame-placeholder i18n" id="showreelPlaceholder">
+        <span class="vi">Chưa có showreel — thêm link Google Drive qua editor.html</span>
+        <span class="en">No showreel yet — add a Google Drive link via editor.html</span>
+      </div>
+      <div class="video-lightbox-spinner hide" id="showreelSpinner"><span></span></div>
+      <iframe id="showreelIframe" src="" title="MC Thiên Ân showreel" allow="autoplay" allowfullscreen style="display:none"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTFOLIO / GALLERY — grouped by event category ============ -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Portfolio</div>
+      <h2 class="i18n"><span class="vi">Những Hành Trình Yêu</span><span class="en">Love Journeys</span></h2>
+    </div>
+
+    <div class="gallery-tabs reveal" role="tablist">
+      <span class="gallery-tabs-pill" id="galleryTabsPill" aria-hidden="true"></span>
+      <button type="button" class="gallery-tab active" data-tab="vows">Vows</button>
+      <button type="button" class="gallery-tab" data-tab="destination-wedding">Destination Wedding</button>
+    </div>
+
+    <!-- Dùng editor.html để chèn ảnh cho từng nhóm (tối đa 10 ảnh/nhóm), hoặc chèn thủ công <img src="link.jpg"> vào mỗi .ph-img -->
+    <div class="gallery-group active" data-group="vows">
+      <div class="gallery-grid reveal-group">
+        <div class="ph-img reveal" style="--i:0" data-key="gallery_vows_1">Vows · 01</div>
+        <div class="ph-img reveal" style="--i:1" data-key="gallery_vows_2">Vows · 02</div>
+        <div class="ph-img reveal" style="--i:2" data-key="gallery_vows_3">Vows · 03</div>
+        <div class="ph-img reveal" style="--i:3" data-key="gallery_vows_4">Vows · 04</div>
+        <div class="ph-img reveal" style="--i:4" data-key="gallery_vows_5">Vows · 05</div>
+        <div class="ph-img reveal" style="--i:5" data-key="gallery_vows_6">Vows · 06</div>
+        <div class="ph-img reveal" style="--i:6" data-key="gallery_vows_7">Vows · 07</div>
+        <div class="ph-img reveal" style="--i:7" data-key="gallery_vows_8">Vows · 08</div>
+        <div class="ph-img reveal" style="--i:8" data-key="gallery_vows_9">Vows · 09</div>
+        <div class="ph-img reveal" style="--i:9" data-key="gallery_vows_10">Vows · 10</div>
+      </div>
+    </div>
+    <div class="gallery-group" data-group="destination-wedding">
+      <div class="gallery-grid reveal-group">
+        <div class="ph-img reveal" style="--i:0" data-key="gallery_destination-wedding_1">Destination Wedding · 01</div>
+        <div class="ph-img reveal" style="--i:1" data-key="gallery_destination-wedding_2">Destination Wedding · 02</div>
+        <div class="ph-img reveal" style="--i:2" data-key="gallery_destination-wedding_3">Destination Wedding · 03</div>
+        <div class="ph-img reveal" style="--i:3" data-key="gallery_destination-wedding_4">Destination Wedding · 04</div>
+        <div class="ph-img reveal" style="--i:4" data-key="gallery_destination-wedding_5">Destination Wedding · 05</div>
+        <div class="ph-img reveal" style="--i:5" data-key="gallery_destination-wedding_6">Destination Wedding · 06</div>
+        <div class="ph-img reveal" style="--i:6" data-key="gallery_destination-wedding_7">Destination Wedding · 07</div>
+        <div class="ph-img reveal" style="--i:7" data-key="gallery_destination-wedding_8">Destination Wedding · 08</div>
+        <div class="ph-img reveal" style="--i:8" data-key="gallery_destination-wedding_9">Destination Wedding · 09</div>
+        <div class="ph-img reveal" style="--i:9" data-key="gallery_destination-wedding_10">Destination Wedding · 10</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- video phát khi bấm vào thẻ ở trên -->
+<div class="lightbox" id="videoLightbox">
+  <button type="button" class="lightbox-close" id="videoLightboxClose">&times;</button>
+  <div class="video-lightbox-frame">
+    <div class="video-lightbox-spinner" id="videoLightboxSpinner"><span></span></div>
+    <iframe id="videoLightboxFrame" src="" allow="autoplay" allowfullscreen></iframe>
+  </div>
+</div>
+
+<!-- ============ FLOATING BOOKING DOCK — appears after scrolling past hero ============ -->
+<div class="dock" id="dock">
+  <a class="dock-cta magnetic i18n" data-key="cta_zalo" href="https://zalo.me/0900000000" target="_blank" rel="noopener">
+    <span class="dock-aura" aria-hidden="true"></span>
+    <span class="dock-icon" aria-hidden="true">💬</span>
+    <span class="vi">Nhắn Zalo ngay</span><span class="en">Chat on Zalo</span>
+  </a>
+</div>
+
+<!-- ============ VIDEO LIBRARY — Google Drive clips, click to play ============ -->
+<section id="videos">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker i18n"><span class="vi">Thư viện</span><span class="en">Library</span></div>
+      <h2 class="i18n"><span class="vi">Video dẫn chương trình</span><span class="en">Hosting videos</span></h2>
+    </div>
+    <!-- Chèn link Google Drive cho từng video qua editor.html (mục "Thư viện Video") -->
+    <div class="video-grid reveal-group">
+      <div class="video-card reveal" style="--i:0" data-key="video_1"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 1</span><span class="en">Video 1</span></span></div>
+      <div class="video-card reveal" style="--i:1" data-key="video_2"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 2</span><span class="en">Video 2</span></span></div>
+      <div class="video-card reveal" style="--i:2" data-key="video_3"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 3</span><span class="en">Video 3</span></span></div>
+      <div class="video-card reveal" style="--i:3" data-key="video_4"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 4</span><span class="en">Video 4</span></span></div>
+      <div class="video-card reveal" style="--i:4" data-key="video_5"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 5</span><span class="en">Video 5</span></span></div>
+      <div class="video-card reveal" style="--i:5" data-key="video_6"><span class="vc-play">▶</span><span class="vc-cap i18n"><span class="vi">Video 6</span><span class="en">Video 6</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ảnh phóng to khi bấm vào — dùng chung cho tất cả các nhóm portfolio -->
+<div class="lightbox" id="lightbox">
+  <button type="button" class="lightbox-close" id="lightboxClose">&times;</button>
+  <button type="button" class="lightbox-prev" id="lightboxPrev">&lsaquo;</button>
+  <img id="lightboxImg" src="" alt="">
+  <button type="button" class="lightbox-next" id="lightboxNext">&rsaquo;</button>
+</div>
+
+<!-- ============ SOCIAL PROOF: BRAND LOGOS ============ -->
+<section id="brands">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:24px;">
+      <div class="kicker i18n"><span class="vi">Đối tác đã hợp tác</span><span class="en">Trusted by</span></div>
+    </div>
+    <!-- Dùng editor.html để chèn logo, hoặc chèn thủ công <img src="logo.png"> vào mỗi .logo-slot -->
+    <div class="logo-row">
+      <div class="logo-marquee">
+        <div class="logo-slot" data-key="logo_1">LOGO</div>
+        <div class="logo-slot" data-key="logo_2">LOGO</div>
+        <div class="logo-slot" data-key="logo_3">LOGO</div>
+        <div class="logo-slot" data-key="logo_4">LOGO</div>
+        <div class="logo-slot" data-key="logo_5">LOGO</div>
+        <!-- lặp lại để cuộn liên tục, không tạo khoảng trống -->
+        <div class="logo-slot" data-key="logo_1">LOGO</div>
+        <div class="logo-slot" data-key="logo_2">LOGO</div>
+        <div class="logo-slot" data-key="logo_3">LOGO</div>
+        <div class="logo-slot" data-key="logo_4">LOGO</div>
+        <div class="logo-slot" data-key="logo_5">LOGO</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker i18n"><span class="vi">Nhận xét</span><span class="en">Testimonials</span></div>
+      <h2 class="i18n"><span class="vi">Từ đạo diễn & wedding planner</span><span class="en">From directors & wedding planners</span></h2>
+    </div>
+    <div class="t-grid reveal-group">
+      <div class="t-card reveal tilt" style="--i:0">
+        <p class="t-quote i18n" data-key="t1_quote"><span class="vi">Khả năng quản lý nhịp chương trình của Thiên Ân giúp toàn bộ ekip production yên tâm tuyệt đối.</span><span class="en">Thiên Ân's command of program pacing let our entire production crew relax completely.</span></p>
+        <div class="t-meta"><strong class="i18n" data-key="t1_role"><span class="vi">Đạo diễn sự kiện</span><span class="en">Event Director</span></strong><span class="i18n" data-key="t1_company"><span class="vi">Công ty tổ chức sự kiện, TP.HCM</span><span class="en">Event production house, HCMC</span></span></div>
+      </div>
+      <div class="t-card reveal tilt" style="--i:1">
+        <p class="t-quote i18n" data-key="t2_quote"><span class="vi">Chuyển ngữ mượt mà, giữ đúng cảm xúc cho cả khách mời Việt lẫn quốc tế trong suốt lễ cưới.</span><span class="en">Seamless language switching that kept both Vietnamese and international guests equally engaged throughout the wedding.</span></p>
+        <div class="t-meta"><strong class="i18n" data-key="t2_role"><span class="vi">Wedding Planner</span><span class="en">Wedding Planner</span></strong><span class="i18n" data-key="t2_company"><span class="vi">Studio cưới cao cấp</span><span class="en">Luxury wedding studio</span></span></div>
+      </div>
+      <div class="t-card reveal tilt" style="--i:2">
+        <p class="t-quote i18n" data-key="t3_quote"><span class="vi">Phong thái sân khấu chuyên nghiệp, xử lý tình huống linh hoạt trong các buổi fan meeting quy mô lớn.</span><span class="en">A professional stage presence with sharp improvisation, proven across large-scale fan meetings.</span></p>
+        <div class="t-meta"><strong class="i18n" data-key="t3_role"><span class="vi">Quản lý sản xuất</span><span class="en">Production Manager</span></strong><span class="i18n" data-key="t3_company"><span class="vi">Chương trình giải trí</span><span class="en">Entertainment program</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUOTE / BOOKING — ≤1 click from any page state ============ -->
+<section id="quote">
+  <div class="wrap">
+    <div class="quote-close reveal">
+      <div class="kicker i18n" style="justify-content:center;"><span class="vi">Liên hệ</span><span class="en">Contact</span></div>
+      <h2 class="i18n block">
+        <span class="vi">Hãy để mỗi khoảnh khắc<br>được kể bằng <em class="script" style="font-size:1.1em;">giọng nói phù hợp nhất</em>.</span>
+        <span class="en">Let every moment<br>be told in <em class="script" style="font-size:1.1em;">the right voice</em>.</span>
+      </h2>
+      <a class="btn btn-solid i18n magnetic" data-key="cta_zalo" href="https://zalo.me/0900000000" target="_blank" rel="noopener" style="margin-top:36px;"><span class="vi">Nhắn Zalo</span><span class="en">Chat on Zalo</span></a>
+    </div>
+    <div class="quote-direct reveal">
+      <div class="qd-row">
+        <span class="label i18n"><span class="vi">Điện thoại</span><span class="en">Phone</span></span>
+        <a class="value" data-key="phone" href="tel:+84900000000">090 000 0000</a>
+      </div>
+      <div class="qd-row">
+        <span class="label">Email</span>
+        <a class="value" data-key="email" href="mailto:booking@thienan-mc.com">booking@thienan-mc.com</a>
+      </div>
+      <div class="qd-row">
+        <span class="label">Instagram</span>
+        <a class="value" data-key="instagram" href="https://instagram.com/" target="_blank" rel="noopener">@thienan.mc</a>
+      </div>
+      <div class="qd-row">
+        <span class="label i18n"><span class="vi">Khu vực</span><span class="en">Based in</span></span>
+        <span class="value i18n" data-key="based"><span class="vi">TP.HCM</span><span class="en">Ho Chi Minh City</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap i18n">
+    <span class="vi">© 2026 Thiên Ân MC — Bảo lưu mọi quyền</span>
+    <span class="en">© 2026 Thiên Ân MC — All Rights Reserved</span>
+  </div>
+</footer>
+
+<script>
+  // language toggle
+  const langButtons = document.querySelectorAll('[data-set-lang]');
+  langButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const lang = btn.getAttribute('data-set-lang');
+      document.documentElement.setAttribute('data-lang', lang);
+      langButtons.forEach(b=>b.classList.toggle('active', b===btn));
+      localStorage.setItem('mc-lang', lang);
+    });
+  });
+  const savedLang = localStorage.getItem('mc-lang');
+  if(savedLang){
+    document.documentElement.setAttribute('data-lang', savedLang);
+    langButtons.forEach(b=>b.classList.toggle('active', b.getAttribute('data-set-lang')===savedLang));
+  }
+
+  // smart-scroll nav: hide on scroll down, show on scroll up
+  const nav = document.getElementById('nav');
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', ()=>{
+    const y = window.scrollY;
+    if(y > lastY && y > 120){ nav.classList.add('nav-hidden'); }
+    else { nav.classList.remove('nav-hidden'); }
+    nav.classList.toggle('nav-scrolled', y > 60);
+    lastY = y;
+  }, {passive:true});
+
+  // floating booking dock: appears once the user scrolls past the hero
+  const dock = document.getElementById('dock');
+  const heroEl = document.getElementById('hero');
+  if(dock && heroEl){
+    const dockObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=> dock.classList.toggle('show', !entry.isIntersecting));
+    }, {threshold:0});
+    dockObserver.observe(heroEl);
+  }
+
+  // mark hero video as active only if a real <video> with a working source exists
+  const heroMedia = document.getElementById('heroMedia');
+  const heroVideo = document.getElementById('heroVideo');
+  if(heroVideo){
+    heroVideo.addEventListener('canplay', ()=> heroMedia.classList.add('has-video'));
+    heroVideo.addEventListener('error', ()=> heroMedia.classList.remove('has-video'));
+  }
+
+  // portfolio tabs: filter gallery by event category, with a sliding pill indicator
+  const galleryTabsPill = document.getElementById('galleryTabsPill');
+  function moveGalleryPill(tab){
+    if(!galleryTabsPill || !tab) return;
+    galleryTabsPill.style.width = tab.offsetWidth + 'px';
+    galleryTabsPill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+  }
+  document.querySelectorAll('.gallery-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      const target = tab.getAttribute('data-tab');
+      document.querySelectorAll('.gallery-tab').forEach(t=> t.classList.toggle('active', t===tab));
+      moveGalleryPill(tab);
+      document.querySelectorAll('.gallery-group').forEach(g=>{
+        const isActive = g.getAttribute('data-group') === target;
+        g.classList.toggle('active', isActive);
+        if(isActive){
+          // force-reveal images in the newly shown group (they may have been
+          // hidden via display:none while the IntersectionObserver ran)
+          g.querySelectorAll('.reveal').forEach(el=> el.classList.add('in-view'));
+        }
+      });
+    });
+  });
+  // position the pill once fonts/layout have settled, and keep it aligned on resize
+  function syncGalleryPill(){ moveGalleryPill(document.querySelector('.gallery-tab.active')); }
+  window.addEventListener('load', syncGalleryPill);
+  window.addEventListener('resize', syncGalleryPill);
+  setTimeout(syncGalleryPill, 50);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(syncGalleryPill); }
+
+  // lightbox: click any loaded portfolio photo to view it larger, with prev/next within its category
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  let lightboxList = [];
+  let lightboxIndex = 0;
+
+  function openLightbox(group, clickedEl){
+    lightboxList = Array.from(group.querySelectorAll('.ph-img.has-img img'));
+    lightboxIndex = lightboxList.indexOf(clickedEl.querySelector('img'));
+    if(lightboxIndex < 0) return;
+    showLightboxImage();
+    lightbox.classList.add('open');
+  }
+  function showLightboxImage(){
+    if(!lightboxList[lightboxIndex]) return;
+    lightboxImg.src = lightboxList[lightboxIndex].src;
+  }
+  function closeLightbox(){ lightbox.classList.remove('open'); }
+
+  document.querySelectorAll('.gallery-group').forEach(group=>{
+    group.addEventListener('click', (e)=>{
+      const target = e.target.closest('.ph-img.has-img');
+      if(target) openLightbox(group, target);
+    });
+  });
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  document.getElementById('lightboxPrev').addEventListener('click', ()=>{
+    lightboxIndex = (lightboxIndex - 1 + lightboxList.length) % lightboxList.length;
+    showLightboxImage();
+  });
+  document.getElementById('lightboxNext').addEventListener('click', ()=>{
+    lightboxIndex = (lightboxIndex + 1) % lightboxList.length;
+    showLightboxImage();
+  });
+  lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e)=>{
+    if(!lightbox.classList.contains('open')) return;
+    if(e.key === 'Escape') closeLightbox();
+    if(e.key === 'ArrowLeft') document.getElementById('lightboxPrev').click();
+    if(e.key === 'ArrowRight') document.getElementById('lightboxNext').click();
+  });
+
+  // video library: click a card to play its Google Drive clip in a lightbox
+  const videoLightbox = document.getElementById('videoLightbox');
+  const videoLightboxFrame = document.getElementById('videoLightboxFrame');
+  const videoLightboxSpinner = document.getElementById('videoLightboxSpinner');
+  function closeVideoLightbox(){
+    videoLightbox.classList.remove('open');
+    videoLightboxFrame.src = ''; // stop playback when closed
+    videoLightboxFrame.classList.remove('loaded');
+    videoLightboxSpinner.classList.remove('hide');
+  }
+  document.querySelectorAll('.video-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const driveId = card.getAttribute('data-drive-id');
+      if(!driveId) return;
+      videoLightboxFrame.classList.remove('loaded');
+      videoLightboxSpinner.classList.remove('hide');
+      videoLightboxFrame.src = 'https://drive.google.com/file/d/' + driveId + '/preview';
+      videoLightbox.classList.add('open');
+      // Google Drive's player renders a rough first frame before settling —
+      // keep the spinner up a beat longer than the iframe's own load event
+      // so the glitchy moment is hidden rather than flashed at the viewer.
+      videoLightboxFrame.onload = ()=>{
+        setTimeout(()=>{
+          videoLightboxSpinner.classList.add('hide');
+          videoLightboxFrame.classList.add('loaded');
+        }, 900);
+      };
+    });
+  });
+  document.getElementById('videoLightboxClose').addEventListener('click', closeVideoLightbox);
+  videoLightbox.addEventListener('click', (e)=>{ if(e.target === videoLightbox) closeVideoLightbox(); });
+  document.addEventListener('keydown', (e)=>{
+    if(videoLightbox.classList.contains('open') && e.key === 'Escape') closeVideoLightbox();
+  });
+
+  // scroll-triggered reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15, rootMargin:'0px 0px -40px 0px'});
+  revealEls.forEach(el=> io.observe(el));
+
+  // hero cursor-glow: warm spotlight follows the pointer
+  const hero = document.getElementById('hero');
+  const heroSpot = document.getElementById('heroSpot');
+  hero.addEventListener('pointermove', (e)=>{
+    const rect = hero.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    heroSpot.style.setProperty('--mx', x + '%');
+    heroSpot.style.setProperty('--my', y + '%');
+  });
+
+  // hero parallax: background drifts slower than scroll
+  const heroMediaLayer = document.getElementById('heroMedia');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced){
+    window.addEventListener('scroll', ()=>{
+      const y = Math.min(window.scrollY, window.innerHeight);
+      heroMediaLayer.style.setProperty('--py', (y * 0.18) + 'px');
+    }, {passive:true});
+  }
+
+  // magnetic buttons: pull toward the cursor within a small radius
+  if(!prefersReduced){
+    document.querySelectorAll('.magnetic').forEach(el=>{
+      el.addEventListener('mousemove', (e)=>{
+        const r = el.getBoundingClientRect();
+        const relX = e.clientX - (r.left + r.width/2);
+        const relY = e.clientY - (r.top + r.height/2);
+        el.style.setProperty('--tx', (relX * 0.25) + 'px');
+        el.style.setProperty('--ty', (relY * 0.25) + 'px');
+      });
+      el.addEventListener('mouseleave', ()=>{
+        el.style.setProperty('--tx', '0px');
+        el.style.setProperty('--ty', '0px');
+      });
+    });
+
+    // tilt cards: subtle 3D tilt toward the cursor
+    document.querySelectorAll('.tilt').forEach(el=>{
+      el.addEventListener('mousemove', (e)=>{
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--ry', (px * 6) + 'deg');
+        el.style.setProperty('--rx', (py * -6) + 'deg');
+      });
+      el.addEventListener('mouseleave', ()=>{
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+      });
+    });
+
+    // portfolio photos: same tilt, but delegated since images load in dynamically
+    const gallerySection = document.getElementById('gallery');
+    if(gallerySection){
+      gallerySection.addEventListener('mousemove', (e)=>{
+        const card = e.target.closest('.ph-img.has-img');
+        if(!card) return;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty('--ry', (px * 8) + 'deg');
+        card.style.setProperty('--rx', (py * -8) + 'deg');
+      });
+      gallerySection.addEventListener('mouseout', (e)=>{
+        const card = e.target.closest('.ph-img.has-img');
+        if(card && !card.contains(e.relatedTarget)){
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        }
+      });
+    }
+  }
+
+  // ---- load content.json and hydrate the page (falls back silently to the
+  // baked-in default text/links above if the file is missing or unreadable,
+  // e.g. when opened directly as a file:// without a local server) ----
+  function setPair(key, value){
+    if(!value) return;
+    document.querySelectorAll('[data-key="'+key+'"]').forEach(el=>{
+      const vi = el.querySelector(':scope > .vi') || (el.classList.contains('vi') ? el : null);
+      const en = el.querySelector(':scope > .en');
+      if(vi && typeof value==='object' && value.vi!=null) vi.innerHTML = value.vi;
+      if(en && typeof value==='object' && value.en!=null) en.innerHTML = value.en;
+    });
+  }
+  function setLink(key, text, href){
+    document.querySelectorAll('[data-key="'+key+'"]').forEach(el=>{
+      if(text) el.textContent = text;
+      if(href) el.setAttribute('href', href);
+    });
+  }
+  function setImage(key, dataUrl){
+    if(!dataUrl) return;
+    document.querySelectorAll('[data-key="'+key+'"]').forEach(el=>{
+      el.innerHTML = '';
+      el.classList.add('has-img');
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = '';
+      img.loading = 'lazy';
+      el.appendChild(img);
+    });
+  }
+
+  fetch('content.json?v=' + Date.now(), {cache:'no-store'})
+    .then(r=> r.ok ? r.json() : null)
+    .then(data=>{
+      if(!data) return;
+
+      if(data.brand_main || data.brand_accent){
+        const brandEl = document.querySelector('[data-key="brand"]');
+        if(brandEl){
+          if(data.brand_main) brandEl.querySelector('[data-part="main"]').textContent = data.brand_main;
+          if(data.brand_accent) brandEl.querySelector('[data-part="accent"]').textContent = data.brand_accent;
+        }
+      }
+
+      ['badge_1','badge_2','badge_3','hero_title','hero_sub',
+       't1_quote','t1_role','t1_company','t2_quote','t2_role','t2_company','t3_quote','t3_role','t3_company'
+      ].forEach(k=> setPair(k, data[k]));
+
+      const galleryCategories = ['vows','destination-wedding'];
+      galleryCategories.forEach(slug=>{
+        for(let n=1; n<=10; n++){ setImage('gallery_'+slug+'_'+n, data['gallery_'+slug+'_'+n]); }
+      });
+      ['logo_1','logo_2','logo_3','logo_4','logo_5'].forEach(k=> setImage(k, data[k]));
+
+      if(data.showreel_drive_id){
+        const iframe = document.getElementById('showreelIframe');
+        const placeholder = document.getElementById('showreelPlaceholder');
+        const spinner = document.getElementById('showreelSpinner');
+        if(iframe){
+          if(placeholder) placeholder.style.display = 'none';
+          if(spinner) spinner.classList.remove('hide');
+          iframe.style.opacity = '0';
+          iframe.onload = ()=>{
+            setTimeout(()=>{
+              if(spinner) spinner.classList.add('hide');
+              iframe.style.display = 'block';
+              requestAnimationFrame(()=>{ iframe.style.transition = 'opacity 0.4s ease'; iframe.style.opacity = '1'; });
+            }, 900);
+          };
+          iframe.src = 'https://drive.google.com/file/d/' + data.showreel_drive_id + '/preview';
+        }
+      }
+      if(data.hero_video_src){
+        const video = document.getElementById('heroVideo');
+        if(video){
+          const source = document.createElement('source');
+          source.src = 'assets/video/' + data.hero_video_src;
+          source.type = 'video/mp4';
+          video.appendChild(source);
+          video.load();
+        }
+      }
+
+      // video library cards — each backed by a Google Drive file ID
+      for(let n=1; n<=6; n++){
+        const id = data['video_'+n+'_id'];
+        const card = document.querySelector('[data-key="video_'+n+'"]');
+        if(!card || !id) continue;
+        card.classList.add('has-video');
+        card.setAttribute('data-drive-id', id);
+        card.style.backgroundImage = 'url(https://drive.google.com/thumbnail?id=' + id + '&sz=w800)';
+        const caption = data['video_'+n+'_caption'];
+        if(caption){
+          const capVi = card.querySelector('.vc-cap .vi');
+          const capEn = card.querySelector('.vc-cap .en');
+          if(capVi && caption.vi) capVi.textContent = caption.vi;
+          if(capEn && caption.en) capEn.textContent = caption.en;
+        }
+      }
+
+      if(data.phone){
+        const digits = data.phone.replace(/[^\d+]/g,'');
+        setLink('phone', data.phone, 'tel:'+digits);
+        const zaloHref = 'https://zalo.me/'+digits.replace(/^\+/,'');
+        setLink('zalo', data.phone, zaloHref);
+        document.querySelectorAll('[data-key="cta_zalo"]').forEach(el=> el.setAttribute('href', zaloHref));
+      }
+      if(data.email) setLink('email', data.email, 'mailto:'+data.email);
+      if(data.instagram_url) setLink('instagram', data.instagram_label, data.instagram_url);
+      if(data.based_vi || data.based_en) setPair('based', {vi:data.based_vi, en:data.based_en});
+    })
+    .catch(()=>{ /* content.json not reachable (e.g. local file://) — keep default content */ });
+</script>
+
+</body>
+</html>
